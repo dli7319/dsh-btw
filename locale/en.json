@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "btw side questions",
+    "description": "Adds a /btw command row to the slash menu: type “/btw <question>” (or pick the row and type the question) to fork the current conversation into a read-only side thread in DSH-better-sidebar’s Side Chat while the main agent keeps working. Nothing is added to the main conversation; the question and answer stay in the side thread. Requires DSH-better-sidebar, Web GUI only, and the read-only mode is instructed in the system prompt rather than sandboxed."
+  }
+}

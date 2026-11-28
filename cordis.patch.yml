@@ -1,0 +1,10 @@
+# dsh-btw bundle patch: inserts this plugin into the profile's layer stack.
+#
+# The Host half mounts the `btw:side-session` system prompt and the authenticated
+# `/btw` mark RPC. The browser half is discovered from `dsh.client` in
+# package.json and owns the `/btw` slash-menu row and side-question flow, so a
+# profile without a Web surface simply has no `/btw` row to show.
+- insert:
+    - id: btw
+      name: '@david18284/dsh-btw'
+      config: {}

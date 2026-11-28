@@ -1,0 +1,68 @@
+{
+  "name": "@david18284/dsh-btw",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A /btw side-question command for DeepSeek Harness: forks the current conversation into a read-only side thread in DSH-better-sidebar's Side Chat, without interrupting the main agent.",
+  "icon": "icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "dsh": ">=0.2.2-rc.3 <0.3.0",
+    "node": ">=20"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "license": "MIT",
+  "author": "David Li",
+  "homepage": "https://github.com/dli7319/dsh-btw#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dli7319/dsh-btw.git"
+  },
+  "bugs": {
+    "url": "https://github.com/dli7319/dsh-btw/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "btw",
+    "side-chat",
+    "ai-agent"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "check": "node --check index.js && node --check client.js && node -e \"JSON.parse(require('fs').readFileSync('package.json','utf8'));JSON.parse(require('fs').readFileSync('locale/en.json','utf8'));JSON.parse(require('fs').readFileSync('locale/zh.json','utf8'))\"",
+    "prepublishOnly": "npm run check"
+  },
+  "peerDependencies": {
+    "dsh-better-sidebar": ">=0.33.0"
+  },
+  "peerDependenciesMeta": {
+    "dsh-better-sidebar": {
+      "optional": true
+    }
+  }
+}
