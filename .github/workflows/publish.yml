@@ -2,25 +2,83 @@ name: Publish to npm
 
 on:
   release:
+    # Fires when a draft is published, or a non-draft release is created.
     types: [published]
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Package and validate without publishing
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  # Required for npm provenance and npm trusted publishing (OIDC).
   id-token: write
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
 
 jobs:
   publish:
     runs-on: ubuntu-latest
+    env:
+      # Optional fallback. When this secret is absent, the workflow uses npm
+      # trusted publishing (OIDC) instead and needs no npm token.
+      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Check out the release tag
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           registry-url: https://registry.npmjs.org
+
       - name: Check the package
         run: npm run check
-      - name: Publish
-        run: npm publish --access public --provenance
+
+      - name: Verify the release tag matches package.json
+        if: github.event_name == 'release'
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        shell: bash
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          tag="${RELEASE_TAG#v}"
+          if [ "$tag" != "$version" ]; then
+            echo "::error::Release tag '$RELEASE_TAG' does not match package.json version '$version'."
+            exit 1
+          fi
+
+      - name: Dry run
+        if: github.event_name == 'workflow_dispatch' && inputs.dry_run
+        run: npm publish --access public --dry-run
+
+      # Path 1: a granular NPM_TOKEN secret is configured.
+      - name: Publish with NPM_TOKEN
+        if: (github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)) && env.NPM_TOKEN != ''
+        shell: bash
+        env:
+          NODE_AUTH_TOKEN: ${{ env.NPM_TOKEN }}
+        run: |
+          tag=latest
+          if [ "${{ github.event_name }}" = "release" ] && [ "${{ github.event.release.prerelease }}" = "true" ]; then
+            tag=next
+          fi
+          npm publish --access public --provenance --tag "$tag"
+
+      # Path 2 (recommended): npm trusted publishing. Configure this repository
+      # and workflow as a trusted publisher on the package's npm settings page;
+      # no token is then required.
+      - name: Publish with trusted publishing
+        if: (github.event_name == 'release' || (github.event_name == 'workflow_dispatch' && !inputs.dry_run)) && env.NPM_TOKEN == ''
+        shell: bash
+        run: |
+          tag=latest
+          if [ "${{ github.event_name }}" = "release" ] && [ "${{ github.event.release.prerelease }}" = "true" ]; then
+            tag=next
+          fi
+          npm publish --access public --provenance --tag "$tag"

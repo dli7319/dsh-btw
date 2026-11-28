@@ -163,15 +163,50 @@ needs a browser hard-refresh.
 The package is published under the `@david18284` npm scope with public access
 (`publishConfig.access`).
 
+### From a release on GitHub (recommended)
+
+The workflow in
+[`.github/workflows/publish.yml`](.github/workflows/publish.yml) publishes
+whenever a GitHub **release** is published, with npm provenance. It uses
+**npm trusted publishing (OIDC)**: no long-lived npm token is stored in the
+repository.
+
+One-time setup on npm:
+
+1. Open the package settings for `@david18284/dsh-btw` on npmjs.com.
+2. Under **Trusted publisher**, choose **GitHub Actions**.
+3. Set organization/user to `dli7319`, repository to `dsh-btw`, and workflow
+   filename to `publish.yml`. Leave the environment empty.
+4. Save.
+
+Then publish a release whose tag matches `package.json`:
+
 ```sh
-npm login                         # an account with access to @david18284
-npm publish --access public
+npm version patch          # or minor / major
+git push --follow-tags
+gh release create "v$(node -p "require('./package.json').version")" --generate-notes
 ```
 
-The repository also ships `.github/workflows/publish.yml`, which publishes on a
-GitHub **release** (or manually via **Run workflow**). Add an `NPM_TOKEN`
-repository secret with a granular npm token that can publish
-`@david18284/dsh-btw`. CI publishes with provenance.
+A stable release publishes under `latest`; a **prerelease** publishes under
+`next`. A release tag that does not match `package.json` fails before publish.
+The npm page shows the provenance attestation automatically.
+
+To validate the workflow without publishing, run **Actions → Publish to npm →
+Run workflow** with **dry_run** enabled.
+
+### Optional token fallback
+
+If trusted publishing is not configured, add a repository secret named
+`NPM_TOKEN` containing a granular npm token with **read and write** access to
+`@david18284/dsh-btw`. The workflow detects the secret and publishes with it
+instead of OIDC. Provenance still applies.
+
+### From your machine
+
+```sh
+npm login
+npm publish --access public
+```
 
 ## License
 
