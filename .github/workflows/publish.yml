@@ -55,7 +55,9 @@ jobs:
 
       - name: Dry run
         if: github.event_name == 'workflow_dispatch' && inputs.dry_run
-        run: npm publish --access public --dry-run
+        # Package-only: npm publish --dry-run also checks the registry and
+        # would reject a version that is already published.
+        run: npm pack --dry-run
 
       # Path 1: a granular NPM_TOKEN secret is configured.
       - name: Publish with NPM_TOKEN
