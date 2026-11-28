@@ -41,7 +41,7 @@ jobs:
           node-version: 24
           registry-url: https://registry.npmjs.org
 
-      - name: Set up npm for staged publishing
+      - name: Set up npm 12
         run: |
           npm install --global npm@^12 --no-fund --no-audit
           npm --version

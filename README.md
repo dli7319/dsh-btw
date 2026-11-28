@@ -169,38 +169,44 @@ The workflow in
 [`.github/workflows/publish.yml`](.github/workflows/publish.yml) runs whenever
 a GitHub **release** is published and attaches npm provenance. It uses
 **npm trusted publishing (OIDC)**: no long-lived npm token is stored in the
-repository. Trusted publishing is already configured for repository
-`dli7319/dsh-btw`, workflow `publish.yml`.
+repository. Trusted publishing is configured for repository
+`dli7319/dsh-btw`, workflow `publish.yml`, with direct publishing allowed.
 
-The trusted publisher currently allows **staged publishing**. A release
-therefore stages the tarball in npm's review queue instead of making it
-installable immediately. Approve it with your 2FA on npm:
+This repository sets `NPM_PUBLISH_MODE=publish`, so a release runs
+`npm publish` and goes live after npm's short processing step. A stable release
+publishes under `latest`; a **prerelease** publishes under `next`. The workflow
+fails before publishing if the release tag (with an optional leading `v`) does
+not match the `version` in `package.json`.
+
+```sh
+npm version patch          # or minor / major
+git push --follow-tags
+gh release create "v$(node -p "require('./package.json').version")" --generate-notes
+```
+
+npm refuses a version that already exists, so bump `package.json` before every
+release (for example, `1.0.1` → `1.0.2`).
+
+To validate the workflow without publishing, run **Actions → Publish to npm →
+Run workflow** with **dry_run** enabled.
+
+### Staged publishing instead
+
+If you prefer to review each version before it goes live, allow
+**stage publish** on the trusted publisher and switch the repository variable:
+
+```sh
+gh variable set NPM_PUBLISH_MODE --body stage -R dli7319/dsh-btw
+```
+
+A release then runs `npm stage publish`. Approve it with 2FA:
 
 ```sh
 npm stage list
 npm stage approve <stage-id>
 ```
 
-or on npmjs.com under the package's **Staged Packages** tab. A stable release
-stages under `latest`; a **prerelease** stages under `next`. The workflow fails
-before staging if the release tag (with an optional leading `v`) does not match
-the `version` in `package.json`.
-
-To validate the workflow without publishing, run **Actions → Publish to npm →
-Run workflow** with **dry_run** enabled.
-
-### Direct publishing instead
-
-If you prefer a release to go live immediately, allow **publish** (direct
-publishing) on the same trusted publisher on npmjs.com, then switch the
-repository variable:
-
-```sh
-gh variable set NPM_PUBLISH_MODE --body publish -R dli7319/dsh-btw
-```
-
-With `NPM_PUBLISH_MODE=publish` the workflow runs `npm publish`; the default
-(empty or `stage`) runs `npm stage publish`.
+or from the package's **Staged Packages** tab on npmjs.com.
 
 ### Optional token fallback
 
