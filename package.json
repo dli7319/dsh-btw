@@ -1,6 +1,6 @@
 {
   "name": "@david18284/dsh-btw",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "A /btw side-question command for DeepSeek Harness: forks the current conversation into a read-only side thread in DSH-better-sidebar's Side Chat, without interrupting the main agent.",
   "icon": "icon.svg",
