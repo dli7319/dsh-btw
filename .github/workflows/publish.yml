@@ -27,6 +27,10 @@ jobs:
       # Optional fallback. When this secret is absent, the workflow uses npm
       # trusted publishing (OIDC) instead and needs no npm token.
       NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+      # "stage" (default) matches a stage-only trusted publisher: the release
+      # is staged for 2FA approval. Set the repository variable
+      # NPM_PUBLISH_MODE=publish to run npm publish directly instead.
+      PUBLISH_MODE: ${{ vars.NPM_PUBLISH_MODE }}
     steps:
       - name: Check out the release tag
         uses: actions/checkout@v7
@@ -36,6 +40,11 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
+
+      - name: Set up npm for staged publishing
+        run: |
+          npm install --global npm@^12 --no-fund --no-audit
+          npm --version
 
       - name: Check the package
         run: npm run check
@@ -70,7 +79,11 @@ jobs:
           if [ "${{ github.event_name }}" = "release" ] && [ "${{ github.event.release.prerelease }}" = "true" ]; then
             tag=next
           fi
-          npm publish --access public --provenance --tag "$tag"
+          if [ "$PUBLISH_MODE" = "publish" ]; then
+            npm publish --access public --provenance --tag "$tag"
+          else
+            npm stage publish --access public --provenance --tag "$tag"
+          fi
 
       # Path 2 (recommended): npm trusted publishing. Configure this repository
       # and workflow as a trusted publisher on the package's npm settings page;
@@ -86,4 +99,8 @@ jobs:
           if [ "${{ github.event_name }}" = "release" ] && [ "${{ github.event.release.prerelease }}" = "true" ]; then
             tag=next
           fi
-          npm publish --access public --provenance --tag "$tag"
+          if [ "$PUBLISH_MODE" = "publish" ]; then
+            npm publish --access public --provenance --tag "$tag"
+          else
+            npm stage publish --access public --provenance --tag "$tag"
+          fi

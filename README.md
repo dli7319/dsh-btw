@@ -163,49 +163,64 @@ needs a browser hard-refresh.
 The package is published under the `@david18284` npm scope with public access
 (`publishConfig.access`).
 
-### From a release on GitHub (recommended)
+### Release workflow
 
 The workflow in
-[`.github/workflows/publish.yml`](.github/workflows/publish.yml) publishes
-whenever a GitHub **release** is published, with npm provenance. It uses
+[`.github/workflows/publish.yml`](.github/workflows/publish.yml) runs whenever
+a GitHub **release** is published and attaches npm provenance. It uses
 **npm trusted publishing (OIDC)**: no long-lived npm token is stored in the
-repository.
+repository. Trusted publishing is already configured for repository
+`dli7319/dsh-btw`, workflow `publish.yml`.
 
-One-time setup on npm:
-
-1. Open the package settings for `@david18284/dsh-btw` on npmjs.com.
-2. Under **Trusted publisher**, choose **GitHub Actions**.
-3. Set organization/user to `dli7319`, repository to `dsh-btw`, and workflow
-   filename to `publish.yml`. Leave the environment empty.
-4. Save.
-
-Then publish a release whose tag matches `package.json`:
+The trusted publisher currently allows **staged publishing**. A release
+therefore stages the tarball in npm's review queue instead of making it
+installable immediately. Approve it with your 2FA on npm:
 
 ```sh
-npm version patch          # or minor / major
-git push --follow-tags
-gh release create "v$(node -p "require('./package.json').version")" --generate-notes
+npm stage list
+npm stage approve <stage-id>
 ```
 
-A stable release publishes under `latest`; a **prerelease** publishes under
-`next`. A release tag that does not match `package.json` fails before publish.
-The npm page shows the provenance attestation automatically.
+or on npmjs.com under the package's **Staged Packages** tab. A stable release
+stages under `latest`; a **prerelease** stages under `next`. The workflow fails
+before staging if the release tag (with an optional leading `v`) does not match
+the `version` in `package.json`.
 
 To validate the workflow without publishing, run **Actions → Publish to npm →
 Run workflow** with **dry_run** enabled.
 
+### Direct publishing instead
+
+If you prefer a release to go live immediately, allow **publish** (direct
+publishing) on the same trusted publisher on npmjs.com, then switch the
+repository variable:
+
+```sh
+gh variable set NPM_PUBLISH_MODE --body publish -R dli7319/dsh-btw
+```
+
+With `NPM_PUBLISH_MODE=publish` the workflow runs `npm publish`; the default
+(empty or `stage`) runs `npm stage publish`.
+
 ### Optional token fallback
 
-If trusted publishing is not configured, add a repository secret named
-`NPM_TOKEN` containing a granular npm token with **read and write** access to
-`@david18284/dsh-btw`. The workflow detects the secret and publishes with it
-instead of OIDC. Provenance still applies.
+If trusted publishing is unavailable, add a repository secret named
+`NPM_TOKEN`:
+
+- a granular token with **read and write** access to `@david18284/dsh-btw` for
+  direct publishing, or
+- a **stage-only** token to keep the staged-review flow.
+
+The workflow detects the secret and uses it instead of OIDC. Provenance still
+applies.
 
 ### From your machine
 
 ```sh
 npm login
-npm publish --access public
+npm publish --access public       # direct publish
+# or
+npm stage publish                 # stage for later approval
 ```
 
 ## License
