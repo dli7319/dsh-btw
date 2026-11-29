@@ -3,7 +3,7 @@
   <h1>dsh-btw</h1>
   <p><strong>Ask a quick side question in DeepSeek Harness without interrupting the main agent.</strong></p>
   <p>
-    <a href="https://www.npmjs.com/package/@david18284/dsh-btw"><img alt="npm" src="https://img.shields.io/npm/v/@david18284/dsh-btw.svg" /></a>
+    <a href="https://www.npmjs.com/package/@david18284/dsh-btw"><img alt="npm" src="https://img.shields.io/npm/v/@david18284/dsh-btw?color=blue" /></a>
     <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-blue.svg" /></a>
   </p>
 </div>
@@ -54,14 +54,20 @@ From npm:
 dsh plugin --profile web add @david18284/dsh-btw
 ```
 
-Or use **Plugins → Add plugin** in the Web GUI. Afterwards, hard-refresh the
-browser (`Ctrl/Cmd+Shift+R`) so the client bundle loads.
+Or in the Web GUI: **Plugins → Add plugin →** enter the package name. Reload
+the page once (hard refresh if needed) so the client module loads.
 
 From a local checkout:
 
 ```sh
 git clone https://github.com/dli7319/dsh-btw.git
 dsh plugin --profile web add ./dsh-btw
+```
+
+Uninstall:
+
+```sh
+dsh plugin --profile web remove @david18284/dsh-btw
 ```
 
 ## Usage
@@ -141,13 +147,14 @@ npm run check          # syntax + manifest checks
 npm pack --dry-run     # inspect the published file list
 ```
 
-Layout:
+Bundle layout:
 
-- `index.js` — Host half: the `btw:side-session` system prompt and the
-  authenticated `/btw` `mark` RPC.
-- `client.js` — Browser half: the `/btw` menu row and icon, the Space/Enter
-  grammar, and the Side Chat create/mark/prompt/open flow.
-- `cordis.patch.yml` — bundle patch inserting the plugin row.
+| File | Role |
+| --- | --- |
+| `index.js` | Host half: the `btw:side-session` system prompt and the authenticated `/btw` `mark` RPC |
+| `client.js` | Browser half: the `/btw` menu row and icon, the Space/Enter grammar, and the Side Chat create/mark/prompt/open flow |
+| `cordis.patch.yml` | Bundle patch inserting the plugin row |
+| `locale/` | Plugin display metadata |
 
 To test a checkout locally, install it as a linked bundle:
 
@@ -190,6 +197,27 @@ release (for example, `1.0.1` → `1.0.2`).
 To validate the workflow without publishing, run **Actions → Publish to npm →
 Run workflow** with **dry_run** enabled.
 
+### From your machine
+
+```sh
+npm login
+npm publish --access public       # direct publish
+# or
+npm stage publish                 # stage for later approval
+```
+
+### Optional token fallback
+
+If trusted publishing is unavailable, add a repository secret named
+`NPM_TOKEN`:
+
+- a granular token with **read and write** access to `@david18284/dsh-btw` for
+  direct publishing, or
+- a **stage-only** token to keep the staged-review flow.
+
+The workflow detects the secret and uses it instead of OIDC. Provenance still
+applies.
+
 ### Staged publishing instead
 
 If you prefer to review each version before it goes live, allow
@@ -207,27 +235,6 @@ npm stage approve <stage-id>
 ```
 
 or from the package's **Staged Packages** tab on npmjs.com.
-
-### Optional token fallback
-
-If trusted publishing is unavailable, add a repository secret named
-`NPM_TOKEN`:
-
-- a granular token with **read and write** access to `@david18284/dsh-btw` for
-  direct publishing, or
-- a **stage-only** token to keep the staged-review flow.
-
-The workflow detects the secret and uses it instead of OIDC. Provenance still
-applies.
-
-### From your machine
-
-```sh
-npm login
-npm publish --access public       # direct publish
-# or
-npm stage publish                 # stage for later approval
-```
 
 ## License
 
